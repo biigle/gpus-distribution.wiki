@@ -33,7 +33,7 @@ This is an example setup of a machine that should run BIIGLE. It is based on a c
    sudo apt-get update && sudo apt-get install -y --no-install-recommends nvidia-docker2
    ```
 
-7. :recycle: Run `sudo systemctl restart docker`.
+7. Run `sudo systemctl restart docker`.
 
 7. Run `sudo usermod -a -G docker ubuntu` to add the ubuntu user to the docker group.
 
