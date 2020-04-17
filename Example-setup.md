@@ -113,7 +113,7 @@ Install `biigle/maia` in your BIIGLE instance as described  [above](#1-install-b
 
 ### 2. Install `biigle/laravel-remote-queue`
 
-`biigle/laravel-remote-queue` is a special queue driver for Laravel which enables the submission of queued jobs to another machine. In this scenario, the driver is used for the communication between the BIIGLE instance and the GPU machine. The installation works as follows:
+`biigle/laravel-remote-queue` is a special queue driver for Laravel which enables the submission of queued jobs to another machine. In this scenario, the driver is used for the communication between the BIIGLE instance and the GPU machine. The installation in your BIIGLE instance works as follows:
 
 1. Add `biigle/laravel-remote-queue` to the [list of Composer requirements](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L42) in `build.dockerfile`.
 
@@ -125,7 +125,7 @@ Install `biigle/maia` in your BIIGLE instance as described  [above](#1-install-b
    ```
    You can generate the random string for `<token1>` with the command `head -c 32 /dev/urandom | base64`.
 
-3. Create the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue-1php). Append the following line to [`build.dockerfile`](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L80):
+3. Create the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue-1). Append the following line to [`build.dockerfile`](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L80):
 
    ```dockerfile
    COPY config/queue.php /var/www/config/queue.php
@@ -153,9 +153,13 @@ QUEUE_GPU_RESPONSE_URL=http://<biigle-ip>/api/v1/remote-queue/
 QUEUE_GPU_RESPONSE_TOKEN=<token1>
 ```
 
-`<token1>` and `<token2>` are the random strings from the previous steps. `<biigle-ip>` is the IP address of your machine running the BIIGLE instance.
+`<token1>` and `<token2>` are the random strings from the previous steps. `<biigle-ip>` is the IP address of your machine running the BIIGLE instance. In addition, configure the options `MAIA_MAX_WORKERS` and `MAIA_AVAILABLE_BYTES` as described [above](#2-configure-biiglemaia).
 
-In addition, configure the options `MAIA_MAX_WORKERS` and `MAIA_AVAILABLE_BYTES` as described [above](#2-configure-biiglemaia).
+**Important:** The GPU server needs to be able to access the image files in the same way than the BIIGLE instance. This could be achieved with a shared filesystem, an (S)FTP server, a cloud object storage service or with the exclusive use of remote volumes in your BIIGLE instance. To enable the GPU server to access the same storage location for images than the BIIGLE instance, copy the storage disk configuration of [`filesystems.php`](https://github.com/biigle/distribution/blob/master/build/config/filesystems.php) to your production setup of the GPU server and append the following line to [`build.dockerfile`](https://github.com/biigle/gpus-distribution/blob/32dbf32617fe245834413f41fa357dec61219520/build/build.dockerfile#L35) of the GPU server:
+
+```
+COPY config/filesystems.php /var/www/config/filesystems.php
+```
 
 That's it!
 
