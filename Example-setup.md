@@ -215,4 +215,4 @@ Configure your BIIGLE instance and each of the GPU machines as described in the 
 
 To finish the installation of `biigle/laravel-round-robin-queue`, perform the [updating steps](https://github.com/biigle/distribution#updating) (without database migrations) for your BIIGLE instance.
 
-That's it! New GPU jobs will now be processed on all available GPU machines.
+That's it! New GPU jobs will now be processed on all configured GPU machines.
