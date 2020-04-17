@@ -157,7 +157,7 @@ QUEUE_GPU_RESPONSE_TOKEN=<token1>
 
 **Important:** The GPU server needs to be able to access the image files in the same way than the BIIGLE instance. This could be achieved with a shared filesystem, an (S)FTP server, a cloud object storage service or with the exclusive use of remote volumes in your BIIGLE instance. To enable the GPU server to access the same storage location for images than the BIIGLE instance, copy the storage disk configuration of [`filesystems.php`](https://github.com/biigle/distribution/blob/master/build/config/filesystems.php) to your production setup of the GPU server and append the following line to [`build.dockerfile`](https://github.com/biigle/gpus-distribution/blob/32dbf32617fe245834413f41fa357dec61219520/build/build.dockerfile#L35) of the GPU server:
 
-```
+```dockerfile
 COPY config/filesystems.php /var/www/config/filesystems.php
 ```
 
@@ -174,7 +174,7 @@ Configure your BIIGLE instance and each of the GPU machines as described in the 
 
 ### 2. Install `biigle/laravel-round-robin-queue`
 
-`biigle/laravel-round-robin-queue` is a special queue driver which handles the even distribution of queued jobs to a set of sub-queues. In this scenario, the driver is used to distribute GPU jobs evenly to the remote queues which are connected with the GPU machines. The installation in your BIIGLE instance works as follows:
+`biigle/laravel-round-robin-queue` is a special queue driver which handles the even distribution of queued jobs to a set of sub-queues. In this scenario, the driver is used to distribute GPU jobs evenly to the remote queues which are connected to the GPU machines. The installation in your BIIGLE instance works as follows:
 
 1. Add `biigle/laravel-round-robin-queue` to the [list of Composer requirements](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L42) in `build.dockerfile`.
 
