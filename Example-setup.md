@@ -211,4 +211,8 @@ Configure your BIIGLE instance and each of the GPU machines as described in the 
    ```
    `<gpu-1-ip>` and `<gpu-2-ip>` are the IP addresses of the GPU machines, respectively. Add more variables if you use more machines.
 
-That's it! GPU jobs will now be processed on all available GPU machines.
+### 3. Update the BIIGLE instance
+
+To finish the installation of `biigle/laravel-round-robin-queue`, perform the [updating steps](https://github.com/biigle/distribution#updating) (without database migrations) for your BIIGLE instance.
+
+That's it! New GPU jobs will now be processed on all available GPU machines.
