@@ -125,7 +125,7 @@ Install `biigle/maia` in your BIIGLE instance as described  [above](#1-install-b
    ```
    You can generate the random string for `<token1>` with the command `head -c 32 /dev/urandom | base64`.
 
-3. Create the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue-1). Append the following line to [`build.dockerfile`](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L80):
+3. Create the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue). Append the following line to [`build.dockerfile`](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L80):
 
    ```dockerfile
    COPY config/queue.php /var/www/config/queue.php
@@ -165,4 +165,50 @@ That's it!
 
 ## Many Remote Host GPUs
 
-todo
+If you plan to make extensive use of GPU computing resources in BIIGLE, it's advisable to use more than a single GPU. In this scenario, the [`biigle/laravel-round-robin-queue`](https://github.com/biigle/laravel-round-robin-queue) package is used in addition to
+[`biigle/laravel-remote-queue`](https://github.com/biigle/laravel-remote-queue) to distribute new queued GPU jobs evenly to many machines with GPU. Follow these steps for the setup:
+
+### 1. Set up the machines
+
+Configure your BIIGLE instance and each of the GPU machines as described in the [Single Remote Host GPU scenario](#single-remote-host-gpu). `biigle/gpus-distribution` needs to be installed on every GPU machine.
+
+### 2. Install `biigle/laravel-round-robin-queue`
+
+`biigle/laravel-round-robin-queue` is a special queue driver for Laravel which handles the even distribution of queued jobs to a set of sub-queues. In this scenario, the driver is used to distribute GPU jobs evenly to the remote queues which are connected with the GPU machines. The installation in your BIIGLE instance works as follows:
+
+1. Add `biigle/laravel-round-robin-queue` to the [list of Composer requirements](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L42) in `build.dockerfile`.
+
+2. Modify the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue) and replace the existing `gpu` connection with the following new connections:
+
+   ```php
+   'gpu-1' => [
+      'driver' => 'remote',
+      'queue' => 'default',
+      'url' => env('QUEUE_GPU1_URL'),
+      'token' => env('QUEUE_GPU_TOKEN'),
+   ],
+
+   'gpu-2' => [
+      'driver' => 'remote',
+      'queue' => 'default',
+      'url' => env('QUEUE_GPU2_URL'),
+      'token' => env('QUEUE_GPU_TOKEN'),
+   ],
+
+   'gpu' => [
+      'driver' => 'roundrobin',
+      'queue' => 'default',
+      'connections' => ['gpu-1', 'gpu-2'],
+   ],
+   ```
+   This assumes two remote hosts (`gpu-1` and `gpu-2`) with GPUs. Add more connections for more hosts.
+
+3. Update the configuration options in the `build/.env` file:
+
+   ```
+   QUEUE_GPU1_URL=http://<gpu-1-ip>/api/v1/remote-queue/
+   QUEUE_GPU2_URL=http://<gpu-2-ip>/api/v1/remote-queue/
+   ```
+   `<gpu-1-ip>` and `<gpu-2-ip>` are the IP addresses of the GPU machines, respectively. Add more variables if you use more machines.
+
+That's it! GPU jobs will now be processed on all available GPU machines.
