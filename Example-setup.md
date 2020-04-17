@@ -1,4 +1,4 @@
-# Setup of BIIGLE with GPU computing resources
+# Setup of BIIGLE with GPU computing
 
 Some BIIGLE modules, such as [`biigle/maia`](https://github.com/biigle/maia), may require GPU computing resources. This wiki describes how to set up a BIIGLE instance with access to GPU computing resources by setting up a working instance with the `biigle/maia` module.
 
@@ -101,17 +101,63 @@ This service will start a Docker container with access to the GPU which processe
 
 ### 4. Finish the Installation
 
-To finish the setup, perform these steps:
-
-- Run `build/build.sh` to build the Docker image for the new GPU worker.
-
-- Run `./artisan migrate` to apply the database migration of `biigle/maia`.
-
-- Run `docker-compose up -d` to update the running services and start the GPU worker service.
+To finish the setup, perform the [updating steps](https://github.com/biigle/distribution#updating) (including database migrations) for your BIIGLE instance. This will build and start the new GPU worker service, as well as apply the database migrations of `biigle/maia`.
 
 ## Single Remote Host GPU
 
-todo
+This is probably the most common scenario, where the GPU is available on a different machine than the one that runs the BIIGLE instance. Here, too, communication between the machines happens through job queues. To enable queued jobs being sent from one host to another, we developed the [`biigle/laravel-remote-queue`](https://github.com/biigle/laravel-remote-queue) package. Follow these steps for the setup:
+
+### 1. Install `biigle/maia`
+
+Install `biigle/maia` in your BIIGLE instance as described  [above](#1-install-biiglemaia). You don't have to configure the module here in this scenario.
+
+### 2. Install `biigle/laravel-remote-queue`
+
+`biigle/laravel-remote-queue` is a special queue driver for Laravel which enables the submission of queued jobs to another machine. In this scenario, the driver is used for the communication between the BIIGLE instance and the GPU machine. The installation works as follows:
+
+1. Add `biigle/laravel-remote-queue` to the [list of Composer requirements](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L42) in `build.dockerfile`.
+
+2. Add the following configuration options to the `build/.env` file:
+
+   ```
+   REMOTE_QUEUE_LISTEN=true
+   REMOTE_QUEUE_ACCEPT_TOKENS=<token1>
+   ```
+   You can generate the random string for `<token1>` with the command `head -c 32 /dev/urandom | base64`.
+
+3. Create the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue-1php). Append the following line to [`build.dockerfile`](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L80):
+
+   ```dockerfile
+   COPY config/queue.php /var/www/config/queue.php
+   ```
+   Then add this to the `build/.env` file:
+   ```
+   QUEUE_GPU_TOKEN=<token2>
+   QUEUE_GPU_URL=http://<gpu-ip>/api/v1/remote-queue/
+   ```
+   You can generate the random string for `<token2>` in the same way than `<token1>` of the previous step. `<gpu-ip>` should be the IP address of the GPU machine.
+
+### 3. Update the BIIGLE instance
+
+To finish the installation of `biigle/maia` and `biigle/laravel-remote-queue`, perform the [updating steps](https://github.com/biigle/distribution#updating) (including database migrations) for your BIIGLE instance.
+
+### 4. Set up `biigle/gpus-distribution`
+
+[`biigle/gpus-distribution`](https://github.com/biigle/gpus-distribution) is the production setup for the BIIGLE "GPU server" which is meant to run on the machine with the GPU. The job of the GPU server is to accept queued jobs that should run on a GPU and to return the results as response jobs. This production setup already comes with `biigle/maia` included.
+
+Follow the [installation instructions](https://github.com/biigle/gpus-distribution#installation) to set up the GPU server on the machine with GPU. In step 6 of the instructions, set the following configuration options:
+
+```
+REMOTE_QUEUE_ACCEPT_TOKENS=<token2>
+QUEUE_GPU_RESPONSE_URL=http://<biigle-ip>/api/v1/remote-queue/
+QUEUE_GPU_RESPONSE_TOKEN=<token1>
+```
+
+`<token1>` and `<token2>` are the random strings from the previous steps. `<biigle-ip>` is the IP address of your machine running the BIIGLE instance.
+
+In addition, configure the options `MAIA_MAX_WORKERS` and `MAIA_AVAILABLE_BYTES` as described [above](#2-configure-biiglemaia).
+
+That's it!
 
 ## Many Remote Host GPUs
 
