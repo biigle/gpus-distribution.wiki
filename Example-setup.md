@@ -113,7 +113,7 @@ Install `biigle/maia` in your BIIGLE instance as described  [above](#1-install-b
 
 ### 2. Install `biigle/laravel-remote-queue`
 
-`biigle/laravel-remote-queue` is a special queue driver for Laravel which enables the submission of queued jobs to another machine. In this scenario, the driver is used for the communication between the BIIGLE instance and the GPU machine. The installation in your BIIGLE instance works as follows:
+`biigle/laravel-remote-queue` is a special queue driver which enables the submission of queued jobs to another machine. In this scenario, the driver is used for the communication between the BIIGLE instance and the GPU machine. The installation in your BIIGLE instance works as follows:
 
 1. Add `biigle/laravel-remote-queue` to the [list of Composer requirements](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L42) in `build.dockerfile`.
 
@@ -174,7 +174,7 @@ Configure your BIIGLE instance and each of the GPU machines as described in the 
 
 ### 2. Install `biigle/laravel-round-robin-queue`
 
-`biigle/laravel-round-robin-queue` is a special queue driver for Laravel which handles the even distribution of queued jobs to a set of sub-queues. In this scenario, the driver is used to distribute GPU jobs evenly to the remote queues which are connected with the GPU machines. The installation in your BIIGLE instance works as follows:
+`biigle/laravel-round-robin-queue` is a special queue driver which handles the even distribution of queued jobs to a set of sub-queues. In this scenario, the driver is used to distribute GPU jobs evenly to the remote queues which are connected with the GPU machines. The installation in your BIIGLE instance works as follows:
 
 1. Add `biigle/laravel-round-robin-queue` to the [list of Composer requirements](https://github.com/biigle/distribution/blob/5a7f58e1d9e1778b3ad753d19bc7f9f86a53c4b0/build/build.dockerfile#L42) in `build.dockerfile`.
 
