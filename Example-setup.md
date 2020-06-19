@@ -65,7 +65,7 @@ MAIA_MAX_WORKERS=10
 
 By default, queued jobs in Laravel expire after a certain time and are assumed to have failed. As queued jobs usually run only a few seconds, the expiration time is set rather low. However, MAIA jobs can run for many hours, so we have to increase the expiration time for these jobs. Since we want to do this independently of the regular queued jobs, we configure a new `gpu` queue connection. To do this, add the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue.php) to your setup. Then add the following line to the [custom configs](https://github.com/biigle/distribution/blob/5d6c08fcc8aad92211b56b3cb1b2e665e980ae94/build/build.dockerfile#L82-L83) in `build.dockerfile`:
 
-```
+```dockerfile
 COPY config/queue.php /var/www/config/queue.php
 ```
 
