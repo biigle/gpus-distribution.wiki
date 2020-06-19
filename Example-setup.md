@@ -40,14 +40,14 @@ To install the `biigle/maia` in your BIIGLE instance, take a look at the [instal
 
 ### 2. Configure `biigle/maia`
 
-By default `biigle/maia` submits jobs that should be executed on a GPU to the `default` queue of the `gpu` connection. In this scenario, no extra `gpu` connection is required. Instead, the regular `redis` connection can be used. To distinguish the jobs, we use a new `gpu` queue for this connection. To implement the configuration, add this to the `build/.env` file:
+In this scenario `biigle/maia` should submit jobs that should be executed on a GPU to the `gpu` queue of the `gpu` connection. We will configure the `gpu` connection in the next step. To implement the configuration, add this to the `build/.env` file:
 
 ```
 MAIA_REQUEST_QUEUE=gpu
-MAIA_REQUEST_CONNECTION=redis
+MAIA_REQUEST_CONNECTION=gpu
 ```
 
-Similarly by default, `biigle/maia` submits GPU results to the `default` queue of the `gpu-response` connection. Here, we can use the `default` queue of the `redis` connection. Again, append this to `build/.env`:
+Similarly, `biigle/maia` should submit GPU results to the `default` queue of the `redis` connection. Again, append this to `build/.env`:
 
 ```
 MAIA_RESPONSE_QUEUE=default
@@ -61,7 +61,16 @@ MAIA_AVAILABLE_BYTES=15E+9
 MAIA_MAX_WORKERS=10
 ```
 
-### 3. Add a GPU Queue Worker
+### 3. Configure the queue connections
+
+By default, queued jobs in Laravel expire after a certain time and are assumed to have failed. As queued jobs usually run only a few seconds, the expiration time is set rather low. However, MAIA jobs can run for many hours, so we have to increase the expiration time for these jobs. Since we want to do this independently of the regular queued jobs, we configure a new `gpu` queue connection. To do this, add the file [`build/config/queue.php`](https://github.com/biigle/gpus-distribution/wiki/queue.php) to your setup. Then add the following line to the [custom configs](https://github.com/biigle/distribution/blob/5d6c08fcc8aad92211b56b3cb1b2e665e980ae94/build/build.dockerfile#L82-L83) in `build.dockerfile`:
+
+```
+COPY config/queue.php /var/www/config/queue.php
+```
+
+
+### 4. Add a GPU Queue Worker
 
 Now we have to add a new queue worker to your production setup, which is actually able to process jobs on the GPU. Create the file `build/gpu-worker.dockerfile` with the following content:
 
@@ -99,7 +108,7 @@ gpu-worker:
 
 This service will start a Docker container with access to the GPU which processes all jobs that are submitted to the new `gpu` queue.
 
-### 4. Finish the Installation
+### 5. Finish the Installation
 
 To finish the setup, perform the [updating steps](https://github.com/biigle/distribution#updating) (including database migrations) for your BIIGLE instance. This will build and start the new GPU worker service, as well as apply the database migrations of `biigle/maia`.
 
